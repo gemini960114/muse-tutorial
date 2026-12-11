@@ -4,6 +4,7 @@ const units = [
   { text: '01. 註冊與入門', link: '/guide/01_register' },
   { text: '02. 10 大進階功能', link: '/guide/02_advanced' },
   { text: '03. 實戰：叫 Muse 做事', link: '/guide/03_tasks' },
+  { text: '04. 讓 Muse 操作你的瀏覽器', link: '/guide/04_browser_extension' },
 ]
 
 export default defineConfig({
@@ -33,7 +34,7 @@ export default defineConfig({
     nav: [
       { text: '首頁', link: '/' },
       { text: '課程總覽', link: '/guide/overview' },
-      { text: '三個單元', items: units },
+      { text: '四個單元', items: units },
       {
         text: '附錄',
         items: [

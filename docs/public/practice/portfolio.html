@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>練習頁 B：學習歷程｜多元表現紀錄</title>
+  <link rel="stylesheet" href="practice.css">
+</head>
+<body>
+  <div class="notice" role="note">
+    這是 <strong>Muse 使用教學</strong>的練習頁。資料只存在你的瀏覽器，不會傳送到任何地方。
+    <a href="../guide/04_browser_extension.html">回到單元 04</a>
+  </div>
+
+  <main>
+    <section class="card">
+      <h1>學習歷程檔案｜多元表現紀錄</h1>
+      <p class="sub">練習頁 B｜學生：王小明（範例）　狀態：<span id="state" class="status">編輯中</span></p>
+
+      <form id="form" novalidate aria-label="新增一筆活動紀錄">
+        <h2>新增一筆活動紀錄</h2>
+
+        <div class="field">
+          <label for="title">活動名稱<span class="req">*</span></label>
+          <input type="text" id="title" name="title" autocomplete="off" required>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="category">類別<span class="req">*</span></label>
+            <select id="category" name="category" required>
+              <option value="">請選擇</option>
+              <option>研習</option>
+              <option>競賽</option>
+              <option>志工服務</option>
+              <option>社團</option>
+              <option>自主學習</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="role">擔任角色<span class="req">*</span></label>
+            <input type="text" id="role" name="role" autocomplete="off" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="start">開始日期<span class="req">*</span></label>
+            <input type="text" id="start" name="start" autocomplete="off" placeholder="YYYY-MM-DD" required>
+          </div>
+          <div class="field">
+            <label for="end">結束日期<span class="req">*</span></label>
+            <input type="text" id="end" name="end" autocomplete="off" placeholder="YYYY-MM-DD" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="hours">時數<span class="req">*</span></label>
+          <input type="number" id="hours" name="hours" min="1" max="500" step="1" required>
+        </div>
+
+        <div class="field">
+          <label for="reflection">心得（30–300 字）<span class="req">*</span></label>
+          <textarea id="reflection" name="reflection" required></textarea>
+          <div class="hint">目前 <span id="count">0</span> 字</div>
+        </div>
+
+        <div id="errors" class="error" role="alert"></div>
+
+        <div class="actions">
+          <button type="submit" class="primary" id="add">新增紀錄</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="list-title">
+      <h2 id="list-title">已新增的紀錄（<span id="n">0</span> 筆，共 <span id="total">0</span> 小時）</h2>
+      <table>
+        <thead>
+          <tr><th>#</th><th>活動名稱</th><th>類別</th><th>期間</th><th class="num">時數</th><th>擔任角色</th><th></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" class="hint">還沒有紀錄。</p>
+
+      <div class="actions">
+        <button type="button" id="submit" class="primary">提交審核</button>
+        <button type="button" id="reset" class="danger">重設練習</button>
+      </div>
+      <div id="confirm" class="hidden" role="alertdialog" aria-label="確認提交">
+        <p class="error">提交後就不能再新增或刪除紀錄。確定要提交嗎？</p>
+        <div class="actions">
+          <button type="button" id="confirm-yes" class="primary">確認提交</button>
+          <button type="button" id="confirm-no">取消</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const KEY = 'muse-practice-portfolio';
+    const $ = id => document.getElementById(id);
+    let state = JSON.parse(localStorage.getItem(KEY) || '{"items":[],"submitted":false}');
+
+    function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+    function render() {
+      const tbody = $('rows');
+      tbody.innerHTML = '';
+      state.items.forEach((it, i) => {
+        const tr = document.createElement('tr');
+        const cells = [i + 1, it.title, it.category, `${it.start}～${it.end}`, it.hours, it.role];
+        cells.forEach((v, j) => {
+          const td = document.createElement('td');
+          td.textContent = v;
+          if (j === 4) td.className = 'num';
+          tr.append(td);
+        });
+        const td = document.createElement('td');
+        if (!state.submitted) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = '刪除';
+          b.className = 'danger';
+          b.setAttribute('aria-label', `刪除第 ${i + 1} 筆：${it.title}`);
+          b.addEventListener('click', () => { state.items.splice(i, 1); save(); render(); });
+          td.append(b);
+        }
+        tr.append(td);
+        tbody.append(tr);
+      });
+      $('n').textContent = state.items.length;
+      $('total').textContent = state.items.reduce((s, it) => s + Number(it.hours), 0);
+      $('empty').classList.toggle('hidden', state.items.length > 0);
+      $('state').textContent = state.submitted ? '已提交審核' : '編輯中';
+      $('state').classList.toggle('done', state.submitted);
+      $('form').querySelectorAll('input, select, textarea, button').forEach(el => el.disabled = state.submitted);
+      $('submit').disabled = state.submitted || state.items.length === 0;
+    }
+
+    $('reflection').addEventListener('input', e => { $('count').textContent = e.target.value.trim().length; });
+
+    const dateOk = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s));
+
+    $('form').addEventListener('submit', e => {
+      e.preventDefault();
+      const it = {
+        title: $('title').value.trim(),
+        category: $('category').value,
+        role: $('role').value.trim(),
+        start: $('start').value.trim(),
+        end: $('end').value.trim(),
+        hours: $('hours').value.trim(),
+        reflection: $('reflection').value.trim(),
+      };
+      const list = [];
+      if (!it.title) list.push('請填寫「活動名稱」');
+      if (!it.category) list.push('請選擇「類別」');
+      if (!it.role) list.push('請填寫「擔任角色」');
+      if (!dateOk(it.start)) list.push('開始日期格式應為 YYYY-MM-DD');
+      if (!dateOk(it.end)) list.push('結束日期格式應為 YYYY-MM-DD');
+      if (dateOk(it.start) && dateOk(it.end) && it.end < it.start) list.push('結束日期不能早於開始日期');
+      if (!(Number(it.hours) >= 1)) list.push('時數至少 1 小時');
+      if (it.reflection.length < 30 || it.reflection.length > 300) list.push('心得需 30–300 字');
+      $('errors').textContent = list.join('；');
+      if (list.length) return;
+      state.items.push(it);
+      save();
+      $('form').reset();
+      $('count').textContent = 0;
+      render();
+    });
+
+    $('submit').addEventListener('click', () => $('confirm').classList.remove('hidden'));
+    $('confirm-no').addEventListener('click', () => $('confirm').classList.add('hidden'));
+    $('confirm-yes').addEventListener('click', () => {
+      state.submitted = true;
+      save();
+      $('confirm').classList.add('hidden');
+      render();
+    });
+    $('reset').addEventListener('click', () => {
+      state = { items: [], submitted: false };
+      save();
+      $('confirm').classList.add('hidden');
+      $('errors').textContent = '';
+      $('form').reset();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

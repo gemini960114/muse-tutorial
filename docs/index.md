@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "Muse 使用教學"
   text: "把目標交給 AI 代理，你負責驗收"
-  tagline: Meta Muse 2026 年 12 月 10 日在台灣開放。從註冊、10 大進階設定，到叫它上網比價、做小工具、每天自動盯匯率。
+  tagline: Meta Muse 2026 年 12 月 10 日在台灣開放。從註冊、10 大進階設定，到叫它上網比價、做小工具、每天自動盯匯率，再讓它直接操作你的瀏覽器填表單。
   image:
     src: /images/advanced/01.jpg
     alt: Muse 預設角色 Jolly 與 10 大功能示意圖（圖：電腦王阿達）
@@ -35,6 +35,11 @@ features:
     details: 一句話交代比價任務並核對來源、讓跑偏的任務停下來、做記帳小工具、走一輪排程的建立到取消，再設定每天早上 9 點的匯率提醒。
     link: /guide/03_tasks
     linkText: 進入單元 03
+  - icon: 🖱️
+    title: 04. 讓 Muse 操作你的瀏覽器
+    details: 裝上 Chrome 擴充功能，讓 Muse 用你的登入狀態填報名表、逐筆新增學習歷程。先學會看懂控制畫面、隨時接手與停止。
+    link: /guide/04_browser_extension
+    linkText: 進入單元 04
   - icon: 💬
     title: 附錄：指令速查表
     details: 三個單元用到的指令整理成一頁，複製貼上就能用。

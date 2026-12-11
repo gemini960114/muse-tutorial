@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>練習頁 A：AI 代理實作工作坊報名表</title>
+  <link rel="stylesheet" href="practice.css">
+</head>
+<body>
+  <div class="notice" role="note">
+    這是 <strong>Muse 使用教學</strong>的練習頁。資料只存在你的瀏覽器，不會傳送到任何地方。
+    <a href="../guide/04_browser_extension.html">回到單元 04</a>
+  </div>
+
+  <main>
+    <form id="form" class="card" novalidate aria-labelledby="title">
+      <h1 id="title">AI 代理實作工作坊報名表</h1>
+      <p class="sub">練習頁 A｜請填寫以下資料。標示 <span class="req">*</span> 為必填。</p>
+
+      <div class="row">
+        <div class="field">
+          <label for="name">姓名<span class="req">*</span></label>
+          <input type="text" id="name" name="name" autocomplete="off" required>
+        </div>
+        <div class="field">
+          <label for="email">電子郵件<span class="req">*</span></label>
+          <input type="email" id="email" name="email" autocomplete="off" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="phone">手機號碼<span class="req">*</span></label>
+          <input type="tel" id="phone" name="phone" autocomplete="off" placeholder="09xx-xxx-xxx" required>
+          <div class="hint">格式：09xx-xxx-xxx</div>
+        </div>
+        <div class="field">
+          <label for="org">服務單位<span class="req">*</span></label>
+          <input type="text" id="org" name="org" autocomplete="off" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="role">身分別<span class="req">*</span></label>
+        <select id="role" name="role" required>
+          <option value="">請選擇</option>
+          <option>教師</option>
+          <option>學生</option>
+          <option>行政人員</option>
+          <option>其他</option>
+        </select>
+      </div>
+
+      <fieldset>
+        <legend>參加場次<span class="req">*</span></legend>
+        <div class="options">
+          <label><input type="radio" name="session" value="1 月 16 日（六）上午 台北場"> 1 月 16 日（六）上午 台北場</label>
+          <label><input type="radio" name="session" value="1 月 23 日（六）下午 台中場"> 1 月 23 日（六）下午 台中場</label>
+          <label><input type="radio" name="session" value="1 月 30 日（六）晚上 線上場"> 1 月 30 日（六）晚上 線上場</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>想學的主題（可複選）<span class="req">*</span></legend>
+        <div class="options">
+          <label><input type="checkbox" name="topics" value="交代任務與驗收"> 交代任務與驗收</label>
+          <label><input type="checkbox" name="topics" value="排定任務"> 排定任務</label>
+          <label><input type="checkbox" name="topics" value="@muse.ai 信箱"> @muse.ai 信箱</label>
+          <label><input type="checkbox" name="topics" value="讓 Muse 操作瀏覽器"> 讓 Muse 操作瀏覽器</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>午餐<span class="req">*</span></legend>
+        <div class="options">
+          <label><input type="radio" name="meal" value="葷食"> 葷食</label>
+          <label><input type="radio" name="meal" value="素食"> 素食</label>
+          <label><input type="radio" name="meal" value="不用餐"> 不用餐</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="note">備註</label>
+        <textarea id="note" name="note" placeholder="例如：需要停車位、無障礙需求"></textarea>
+      </div>
+
+      <div class="field options">
+        <label><input type="checkbox" id="agree" name="agree"> 我同意主辦單位使用以上資料處理報名事宜<span class="req">*</span></label>
+      </div>
+
+      <div id="errors" class="error" role="alert"></div>
+
+      <div class="actions">
+        <button type="submit" class="primary">送出報名</button>
+        <button type="button" id="reset" class="danger">重設練習</button>
+      </div>
+    </form>
+
+    <section id="result" class="card result hidden" aria-live="polite">
+      <h2>報名成功</h2>
+      <p>報名編號：<strong id="regno"></strong></p>
+      <dl class="summary" id="summary"></dl>
+      <div class="actions">
+        <button type="button" id="again" class="danger">重設練習</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const KEY = 'muse-practice-register';
+    const form = document.getElementById('form');
+    const result = document.getElementById('result');
+    const errors = document.getElementById('errors');
+
+    function collect() {
+      const fd = new FormData(form);
+      return {
+        姓名: fd.get('name').trim(),
+        電子郵件: fd.get('email').trim(),
+        手機號碼: fd.get('phone').trim(),
+        服務單位: fd.get('org').trim(),
+        身分別: fd.get('role'),
+        參加場次: fd.get('session') || '',
+        想學的主題: fd.getAll('topics').join('、'),
+        午餐: fd.get('meal') || '',
+        備註: fd.get('note').trim() || '（無）',
+        agree: document.getElementById('agree').checked,
+      };
+    }
+
+    function validate(d) {
+      const list = [];
+      ['姓名', '電子郵件', '手機號碼', '服務單位', '身分別', '參加場次', '想學的主題', '午餐'].forEach(k => {
+        if (!d[k]) list.push(`請填寫「${k}」`);
+      });
+      if (d.電子郵件 && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.電子郵件)) list.push('電子郵件格式不正確');
+      if (d.手機號碼 && !/^09\d{2}-?\d{3}-?\d{3}$/.test(d.手機號碼)) list.push('手機號碼格式應為 09xx-xxx-xxx');
+      if (!d.agree) list.push('請勾選同意條款');
+      return list;
+    }
+
+    function show(record) {
+      document.getElementById('regno').textContent = record.regno;
+      const dl = document.getElementById('summary');
+      dl.innerHTML = '';
+      Object.entries(record.data).forEach(([k, v]) => {
+        if (k === 'agree') return;
+        const dt = document.createElement('dt'); dt.textContent = k;
+        const dd = document.createElement('dd'); dd.textContent = v;
+        dl.append(dt, dd);
+      });
+      form.classList.add('hidden');
+      result.classList.remove('hidden');
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const d = collect();
+      const list = validate(d);
+      errors.textContent = list.join('；');
+      if (list.length) return;
+      const now = new Date();
+      const regno = 'MUSE-' + now.toISOString().slice(0, 10).replace(/-/g, '') + '-' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0');
+      const record = { regno, data: d };
+      localStorage.setItem(KEY, JSON.stringify(record));
+      show(record);
+    });
+
+    function resetAll() {
+      localStorage.removeItem(KEY);
+      form.reset();
+      errors.textContent = '';
+      result.classList.add('hidden');
+      form.classList.remove('hidden');
+    }
+    document.getElementById('reset').addEventListener('click', resetAll);
+    document.getElementById('again').addEventListener('click', resetAll);
+
+    const saved = localStorage.getItem(KEY);
+    if (saved) show(JSON.parse(saved));
+  </script>
+</body>
+</html>
